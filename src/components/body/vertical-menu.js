@@ -127,6 +127,11 @@ class Body extends React.Component {
   }
 
   _handleOk(e) {
+    // A second OK click while the first save is still loading shouldn't count as another record
+    const isRepeatSubmit = this.state.loading;
+    // Page the Create New form was opened from, captured before navigation
+    const sourcePage = window.location.pathname.split('/')[1] || 'dashboard';
+
     this.setState({ loading: true });
     setTimeout(() => {
       this.setState({
@@ -147,6 +152,24 @@ class Body extends React.Component {
           field1: this.state.addNewFormData,
         },
       });
+
+      // Pendo Track Event: the Create New form was saved and the visitor landed on the
+      // new record details page. Only non-identifying form metadata is sent.
+      if (
+        !isRepeatSubmit &&
+        window.pendo &&
+        typeof window.pendo.track === 'function'
+      ) {
+        const { value, fieldOne, fieldTwo, fieldThree } =
+          this.state.addNewFormData;
+        window.pendo.track('New record created', {
+          record_type: value,
+          source_page: sourcePage,
+          has_name: Boolean(fieldOne),
+          fields_completed: [fieldOne, fieldTwo, fieldThree].filter(Boolean)
+            .length,
+        });
+      }
     }, 1000);
   }
 
