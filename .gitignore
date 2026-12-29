@@ -3,3 +3,5 @@ build/
 .vscode/
 .DS_Store
 package-lock.json
+.pendo-build/
+src/pendo-build.js
